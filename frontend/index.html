@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบ POS ร้านมัคอาชีวะ - วิทยาลัยอาชีวศึกษามหาสารคาม</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar ซ้าย -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-logo">MVC</div>
+                <div>
+                    <h2>ร้านมัคอาชีวะ</h2>
+                    <span>วอศ.มหาสารคาม</span>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-item active" onclick="switchPage('dashboard', this)">1. ภาพรวมระบบ</button>
+                <button class="nav-item" onclick="switchPage('pos', this)">2. ขายสินค้า (POS)</button>
+                <button class="nav-item" onclick="switchPage('products', this)">3. จัดการสินค้า</button>
+                <button class="nav-item" onclick="switchPage('members', this)">4. จัดการสมาชิก</button>
+                <button class="nav-item" onclick="switchPage('rewards', this)">5. จัดการของรางวัล</button>
+                <button class="nav-item" onclick="switchPage('history', this)">6. ประวัติการขาย</button>
+                <a href="member.html" class="nav-item user-portal-link" target="_blank">↗ เปิดหน้าสมาชิก (User Portal)</a>
+            </nav>
+        </aside>
+
+        <!-- พื้นที่เนื้อหาหลัก -->
+        <main class="main-content">
+            <!-- หน้า 1: Dashboard -->
+            <section id="page-dashboard" class="page active">
+                <header class="page-header">
+                    <h1>ภาพรวมระบบร้านมัคอาชีวะ</h1>
+                </header>
+                <div class="kpi-grid">
+                    <div class="card kpi-blue">
+                        <span class="kpi-label">ยอดขายวันนี้</span>
+                        <h3 id="stat-today-sales">฿0.00</h3>
+                    </div>
+                    <div class="card kpi-red">
+                        <span class="kpi-label">สินค้าใกล้หมดสต็อก</span>
+                        <h3 id="stat-low-stock">0 รายการ</h3>
+                    </div>
+                    <div class="card kpi-yellow">
+                        <span class="kpi-label">แต้มสะสมในระบบ</span>
+                        <h3 id="stat-total-points">0 แต้ม</h3>
+                    </div>
+                </div>
+            </section>
+
+            <!-- หน้า 2: POS ขายสินค้า -->
+            <section id="page-pos" class="page">
+                <div class="pos-layout">
+                    <div class="pos-products">
+                        <div class="pos-toolbar">
+                            <input type="text" id="search-product" placeholder="ค้นหาชื่อสินค้า หรือ รหัส SKU..." onkeyup="filterProducts()">
+                            <select id="filter-category" onchange="filterProducts()">
+                                <option value="ALL">ทุกหมวดหมู่</option>
+                                <option value="เครื่องดื่ม">เครื่องดื่ม</option>
+                                <option value="เบเกอรี่">เบเกอรี่</option>
+                                <option value="สินค้าที่ระลึก">สินค้าที่ระลึก</option>
+                            </select>
+                        </div>
+                        <div id="product-grid" class="product-grid"></div>
+                    </div>
+
+                    <div class="pos-cart">
+                        <h3>รายการสั่งซื้อ</h3>
+                        <div class="member-box">
+                            <input type="text" id="member-phone" placeholder="เบอร์โทรสมาชิก (เช่น 0812345678)">
+                            <button class="btn-blue" onclick="findMember()">ค้นหา</button>
+                        </div>
+                        <div id="member-info" class="member-status">ลูกค้าทั่วไป (ไม่ได้สะสมแต้ม)</div>
+
+                        <div id="cart-items" class="cart-list"></div>
+
+                        <div class="cart-summary">
+                            <div class="summary-row">
+                                <span>แต้มที่จะได้รับ (20฿ = 1 แต้ม):</span>
+                                <strong class="text-yellow" id="earn-points">0 แต้ม</strong>
+                            </div>
+                            <div class="summary-row total">
+                                <span>ยอดสุทธิ:</span>
+                                <strong id="cart-total">฿0.00</strong>
+                            </div>
+                            <button class="btn-checkout" onclick="processCheckout()">ชำระเงิน & ออกใบเสร็จ</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- หน้า 3: จัดการสินค้า -->
+            <section id="page-products" class="page">
+                <header class="page-header"><h1>จัดการสินค้า</h1></header>
+                <div class="card" style="margin-top:16px">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>รหัสสินค้า</th><th>ชื่อสินค้า</th><th>หมวดหมู่</th><th>ราคา</th><th>คงเหลือ</th></tr>
+                        </thead>
+                        <tbody id="product-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- หน้า 4: จัดการสมาชิก -->
+            <section id="page-members" class="page">
+                <header class="page-header"><h1>จัดการสมาชิก</h1></header>
+                <div class="card" style="margin-top:16px">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>รหัสสมาชิก</th><th>ชื่อ-นามสกุล</th><th>เบอร์โทรศัพท์</th><th>แต้มสะสม</th></tr>
+                        </thead>
+                        <tbody id="member-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- หน้า 5: จัดการของรางวัล & ตรวจรับคูปอง -->
+            <section id="page-rewards" class="page">
+                <header class="page-header"><h1>จัดการของรางวัลและคูปองที่สมาชิกแลก</h1></header>
+                <div class="kpi-grid" id="reward-grid"></div>
+                <div class="card" style="margin-top:20px">
+                    <h3 style="margin-bottom:12px">รายการแลกของรางวัลของสมาชิก</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>รหัสคูปอง</th><th>สมาชิก</th><th>ของรางวัล</th><th>แต้มที่ใช้</th><th>สถานะ</th></tr>
+                        </thead>
+                        <tbody id="redeem-history-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- หน้า 6: ประวัติการขาย -->
+            <section id="page-history" class="page">
+                <header class="page-header"><h1>ประวัติการขาย</h1></header>
+                <div class="card" style="margin-top:16px">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>เลขที่ใบเสร็จ</th><th>สมาชิก</th><th>ยอดรวม</th><th>แต้มที่ได้รับ</th><th>เวลา</th></tr>
+                        </thead>
+                        <tbody id="history-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="js/store.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบสมาชิกดิจิทัล - ร้านมัคอาชีวะ วิทยาลัยอาชีวศึกษามหาสารคาม</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="member-portal-body">
+    <div class="member-wrapper">
+        <!-- Header -->
+        <header class="member-topbar">
+            <div class="brand-inline">
+                <span class="brand-logo">MVC</span>
+                <div>
+                    <strong>ระบบสมาชิกดิจิทัล มัคอาชีวะ</strong>
+                    <small style="display:block;opacity:0.85">วิทยาลัยอาชีวศึกษามหาสารคาม</small>
+                </div>
+            </div>
+            <a href="index.html" class="btn-outline-light">← กลับหน้าร้าน POS</a>
+        </header>
+
+        <!-- หน้าเข้าสู่ระบบ / สมัครสมาชิก -->
+        <section id="auth-section" class="auth-card">
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="toggleAuthMode('login', this)">เข้าสู่ระบบสมาชิก</button>
+                <button class="auth-tab" onclick="toggleAuthMode('register', this)">สมัครสมาชิกใหม่</button>
+            </div>
+
+            <!-- ฟอร์มเข้าสู่ระบบ -->
+            <form id="login-form" onsubmit="handleMemberLogin(event)">
+                <h2>เช็กแต้มสะสม & แลกของรางวัล</h2>
+                <p class="subtitle">กรอกเบอร์โทรศัพท์ที่ลงทะเบียนไว้กับทางร้าน</p>
+                <div class="form-group">
+                    <label>เบอร์โทรศัพท์ (10 หลัก)</label>
+                    <input type="tel" id="login-phone" placeholder="เช่น 0812345678" required>
+                </div>
+                <button type="submit" class="btn-primary-full">เข้าสู่ระบบ</button>
+                <div class="demo-hint">ทดลองเข้าสู่ระบบด้วยเบอร์: <strong>0812345678</strong> หรือ <strong>0898765432</strong></div>
+            </form>
+
+            <!-- ฟอร์มสมัครสมาชิกใหม่ -->
+            <form id="register-form" style="display:none" onsubmit="handleMemberRegister(event)">
+                <h2>สมัครสมาชิกใหม่ฟรี!</h2>
+                <p class="subtitle">รับสิทธิ์สะสมแต้มทุกยอดซื้อ 20 บาท = 1 แต้มทันที</p>
+                <div class="form-group">
+                    <label>ชื่อ - นามสกุล (นักศึกษา / บุคลากร / บุคคลทั่วไป)</label>
+                    <input type="text" id="reg-name" placeholder="เช่น นายณัฐพล ใจสู้" required>
+                </div>
+                <div class="form-group">
+                    <label>เบอร์โทรศัพท์</label>
+                    <input type="tel" id="reg-phone" placeholder="เช่น 0855554444" required>
+                </div>
+                <button type="submit" class="btn-primary-full">ยืนยันการสมัครสมาชิก</button>
+            </form>
+        </section>
+
+        <!-- หน้าโปรไฟล์สมาชิกเมื่อ Login แล้ว -->
+        <section id="dashboard-section" style="display:none">
+            <!-- บัตรสมาชิกดิจิทัล -->
+            <div class="loyalty-card">
+                <div class="loyalty-card-top">
+                    <div>
+                        <span class="badge-member">MUCK ARCHEEWA MEMBER</span>
+                        <h2 id="user-name">-</h2>
+                        <p id="user-phone">-</p>
+                    </div>
+                    <div class="points-display">
+                        <span>แต้มสะสมคงเหลือ</span>
+                        <strong id="user-points">0</strong>
+                        <small>แต้ม</small>
+                    </div>
+                </div>
+                <div class="loyalty-card-bottom">
+                    <span>รหัสสมาชิก: <strong id="user-code">-</strong></span>
+                    <button class="btn-logout-sm" onclick="handleMemberLogout()">ออกจากระบบ</button>
+                </div>
+            </div>
+
+            <!-- แท็บเมนูของ User -->
+            <div class="user-tabs">
+                <button class="user-tab active" onclick="switchUserTab('rewards', this)">🎁 แลกของรางวัล</button>
+                <button class="user-tab" onclick="switchUserTab('vouchers', this)">🎟️ คูปองของฉัน</button>
+                <button class="user-tab" onclick="switchUserTab('history', this)">📜 ประวัติแต้ม & การซื้อ</button>
+            </div>
+
+            <!-- แท็บ 1: แลกของรางวัล -->
+            <div id="tab-rewards" class="user-tab-content active">
+                <div id="user-rewards-list" class="rewards-catalog"></div>
+            </div>
+
+            <!-- แท็บ 2: คูปองที่แลกแล้ว -->
+            <div id="tab-vouchers" class="user-tab-content">
+                <div id="user-vouchers-list" class="voucher-list"></div>
+            </div>
+
+            <!-- แท็บ 3: ประวัติแต้ม -->
+            <div id="tab-history" class="user-tab-content">
+                <div class="card">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>วันที่ / เวลา</th><th>รายการ</th><th>แต้ม</th></tr>
+                        </thead>
+                        <tbody id="user-history-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="js/store.js"></script>
+    <script src="js/member.js"></script>
+</body>
+</html>
