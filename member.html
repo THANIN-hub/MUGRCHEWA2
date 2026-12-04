@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="member-portal-body">
+    <div id="toast-container" class="toast-container"></div>
+
     <div class="member-wrapper">
         <!-- Header -->
         <header class="member-topbar">
@@ -15,10 +17,10 @@
                 <span class="brand-logo">MVC</span>
                 <div>
                     <strong>ระบบสมาชิกดิจิทัล มัคอาชีวะ</strong>
-                    <small style="display:block;opacity:0.85">วิทยาลัยอาชีวศึกษามหาสารคาม</small>
+                    <small>วิทยาลัยอาชีวศึกษามหาสารคาม</small>
                 </div>
             </div>
-            <a href="index.html" class="btn-outline-light">← กลับหน้าร้าน POS</a>
+            <a href="index.html" class="btn-outline-light">← หน้าร้าน POS</a>
         </header>
 
         <!-- หน้าเข้าสู่ระบบ / สมัครสมาชิก -->
@@ -30,22 +32,26 @@
 
             <!-- ฟอร์มเข้าสู่ระบบ -->
             <form id="login-form" onsubmit="handleMemberLogin(event)">
-                <h2>เช็กแต้มสะสม & แลกของรางวัล</h2>
-                <p class="subtitle">กรอกเบอร์โทรศัพท์ที่ลงทะเบียนไว้กับทางร้าน</p>
+                <h2>ยินดีต้อนรับสู่ร้านมัคอาชีวะ 👋</h2>
+                <p class="subtitle">เช็กยอดแต้มสะสมและแลกของรางวัลได้ทันทีด้วยเบอร์โทรศัพท์</p>
                 <div class="form-group">
-                    <label>เบอร์โทรศัพท์ (10 หลัก)</label>
+                    <label>เบอร์โทรศัพท์ของคุณ (10 หลัก)</label>
                     <input type="tel" id="login-phone" placeholder="เช่น 0812345678" required>
                 </div>
-                <button type="submit" class="btn-primary-full">เข้าสู่ระบบ</button>
-                <div class="demo-hint">ทดลองเข้าสู่ระบบด้วยเบอร์: <strong>0812345678</strong> หรือ <strong>0898765432</strong></div>
+                <button type="submit" class="btn-primary-full">เข้าสู่ระบบสมาชิก</button>
+                <div class="demo-hint">
+                    <span>ทดลองเข้าสู่ระบบด่วน:</span>
+                    <button type="button" class="chip-btn" onclick="quickMemberLogin('0812345678')">0812345678 (สมหญิง)</button>
+                    <button type="button" class="chip-btn" onclick="quickMemberLogin('0898765432')">0898765432 (สมชาย)</button>
+                </div>
             </form>
 
             <!-- ฟอร์มสมัครสมาชิกใหม่ -->
             <form id="register-form" style="display:none" onsubmit="handleMemberRegister(event)">
-                <h2>สมัครสมาชิกใหม่ฟรี!</h2>
-                <p class="subtitle">รับสิทธิ์สะสมแต้มทุกยอดซื้อ 20 บาท = 1 แต้มทันที</p>
+                <h2>สมัครสมาชิกใหม่ฟรี! 🎉</h2>
+                <p class="subtitle">รับโบนัสต้อนรับทันที 10 แต้ม และสะสมแต้มทุกยอดซื้อ 20 บาท = 1 แต้ม</p>
                 <div class="form-group">
-                    <label>ชื่อ - นามสกุล (นักศึกษา / บุคลากร / บุคคลทั่วไป)</label>
+                    <label>ชื่อ - นามสกุล</label>
                     <input type="text" id="reg-name" placeholder="เช่น นายณัฐพล ใจสู้" required>
                 </div>
                 <div class="form-group">
@@ -62,7 +68,7 @@
             <div class="loyalty-card">
                 <div class="loyalty-card-top">
                     <div>
-                        <span class="badge-member">MUCK ARCHEEWA MEMBER</span>
+                        <span class="badge-member">⭐ MUCK ARCHEEWA MEMBER</span>
                         <h2 id="user-name">-</h2>
                         <p id="user-phone">-</p>
                     </div>
@@ -72,6 +78,18 @@
                         <small>แต้ม</small>
                     </div>
                 </div>
+
+                <!-- แถบความคืบหน้าเป้าหมายแลกของรางวัล -->
+                <div class="reward-progress-box">
+                    <div class="progress-text">
+                        <span id="progress-label">กำลังคำนวณสิทธิ์แลกของรางวัล...</span>
+                        <span id="progress-percent">0%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div id="progress-bar-fill" class="progress-bar-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+
                 <div class="loyalty-card-bottom">
                     <span>รหัสสมาชิก: <strong id="user-code">-</strong></span>
                     <button class="btn-logout-sm" onclick="handleMemberLogout()">ออกจากระบบ</button>
@@ -82,7 +100,7 @@
             <div class="user-tabs">
                 <button class="user-tab active" onclick="switchUserTab('rewards', this)">🎁 แลกของรางวัล</button>
                 <button class="user-tab" onclick="switchUserTab('vouchers', this)">🎟️ คูปองของฉัน</button>
-                <button class="user-tab" onclick="switchUserTab('history', this)">📜 ประวัติแต้ม & การซื้อ</button>
+                <button class="user-tab" onclick="switchUserTab('history', this)">📜 ประวัติแต้ม</button>
             </div>
 
             <!-- แท็บ 1: แลกของรางวัล -->
@@ -100,7 +118,7 @@
                 <div class="card">
                     <table class="data-table">
                         <thead>
-                            <tr><th>วันที่ / เวลา</th><th>รายการ</th><th>แต้ม</th></tr>
+                            <tr><th>เวลา</th><th>รายการ</th><th>แต้ม</th></tr>
                         </thead>
                         <tbody id="user-history-body"></tbody>
                     </table>
